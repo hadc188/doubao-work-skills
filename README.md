@@ -2,7 +2,6 @@
 
 从本机豆包工作技能目录（`.skills/`）提取的 18 个通用办公技能整理成的**可脱离豆包运行的独立版本**：去掉宿主平台耦合、清除内部标识与域名，保留产品名（豆包 / 飞书 / MediaKit 等）与全部可复用的方法论、规范、脚本和素材。
 
-- 提取日期：2026-12-25
 - 技能数量：18 个技能目录 + 1 个共享依赖目录（MediaKit 三件套须同级放置）
 - 总体量：439 个文件，约 23.6 MB
 
@@ -90,18 +89,6 @@ npx skills add hadc188/doubao-work-skills --skill 'byted-mediakit-*' -g
 # 6. 装到本机已检测到的全部客户端（不询问）
 npx skills add hadc188/doubao-work-skills --all
 ```
-
-常用选项：
-
-| 选项 | 作用 |
-| --- | --- |
-| `-g, --global` | 装到用户级目录（所有项目可用）；不加则装到当前项目的 `./<agent>/skills/`，并生成 `skills-lock.json` |
-| `-a, --agent <名字>` | 指定客户端，可重复：`-a claude-code -a opencode -a codex -a cursor`；`--agent '*'` 表示全部 |
-| `-s, --skill <名字>` | 按技能名或 glob 选择：`--skill word`、`--skill 'byted-mediakit-*'`、`--skill '*'` 全部 |
-| `-l, --list` | 只列出仓库中的技能，不安装 |
-| `--copy` | 复制文件而不是创建符号链接（Windows 无符号链接权限时用） |
-| `-y, --yes` | 跳过所有确认，适合脚本 / CI |
-| `--exclude <名字>` | 排除某些技能，如 `--exclude gift-card-redemption` |
 
 安装后的管理命令：
 
