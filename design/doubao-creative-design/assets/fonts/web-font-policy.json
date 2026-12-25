@@ -1,0 +1,8 @@
+{
+  "allowed_sources": [
+    {
+      "hostname": "fonts.example.invalid",
+      "path_prefix": "/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/"
+    }
+  ]
+}
