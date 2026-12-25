@@ -4,12 +4,12 @@
 
 - 提取日期：2026-12-25
 - 技能数量：18 个技能目录 + 1 个共享依赖目录（MediaKit 三件套须同级放置）
-- 总体量：438 个文件，约 23.6 MB
+- 总体量：439 个文件，约 23.6 MB
 
 ## 仓库结构
 
 ```
-doubao-work-skills-standalone/
+doubao-work-skills/
 ├── docs/                              # 文档办公
 │   ├── word/                          # Word 读写、改写、模板生成
 │   ├── ppt/                           # 演示文稿设计规范与本地制作
@@ -61,28 +61,112 @@ doubao-work-skills-standalone/
 | system | `doubao-pc-optimizer` | Windows/macOS 清理与性能优化 | 10 | 改写运行环境判断与回收站链接说明 | PowerShell / bash |
 | system | `skill-creator-for-work` | 技能编写指南 | 6 | 原样保留 | 无 |
 
-## 二、脱敏规则
+## 二、安装与使用
 
-用户口径：**仅做「去宿主耦合 + 清敏感信息」，产品名豆包 / 飞书保留**。
+本仓库遵循通用的 [Agent Skills 规范](https://agentskills.io/)：每个技能是一个带 `SKILL.md`（frontmatter 含 `name` + `description`）的目录，任何支持该规范的客户端（Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot 等 70+ 客户端）都能直接加载。
 
-**已替换的宿主工具名**（→ 通用能力名）：`present_files`→文件交付、`present_cards`→卡片展示、`tool_search`→工具检索、`execute_defer_tool`→工具调用、`RichMediaCard`→媒体卡片、`interaction.ask / interaction_ask`→确认询问、`creative_design_preview`→HTML 预览工具、`video_token_compute`→额度预估工具、`video_generation`→视频生成工具、`image_gen / image_edit`→图片生成/编辑工具、`start_recording / get_recording`→录音启动/查询工具、`start_interpretation`→同传启动工具、`gift_card_redemption`→礼品卡兑换工具、`enterprise_agentic_search`→`enterprise_search`、`host_delivery`→交付回执；`MainAgent / Main Agent / OrganizerAgent / SubAgent / Sub Agent`→主代理 / 协作代理 / 子代理；`system-reminder`→宿主环境提示；`云电脑 / 本地电脑`→云端环境 / 本地环境；`lark-cli`→连接器 CLI（随后在 sheet 中整体移除在线链路）。
+### 方式一：`npx skills` 一键安装（推荐）
 
-**已替换的内部域名与地址**：`lf-flow-web-cdn.doubao.com/.../fonts/v1`→`fonts.example.invalid/fonts/v1`、`api5-normal-lq.doubao.com`→`api.example.invalid`、`bytedance.larkoffice.com`→`docs.example.com`、`www.larkoffice.com`→`office.example.com`、`tosv.byted.org`→`assets.example.com`、`lf9-cdn-tos.draftstatic.com`→`cdn.example.com`、`miaoda.feishu.cn`→`fonts.example.com`、`schemas.bytedance.com`→`schemas.example.com`；MediaKit 内部标识 `product: mediakit-cli-doubao/skill-experiment4s`→`product: mediakit-cli`。
+[`skills`](https://github.com/vercel-labs/skills) 是 Agent Skills 生态的通用安装 CLI（skills.sh 官方工具），会自动扫描仓库里的 `SKILL.md`（包括本仓库的 `docs/`、`media/` 等分类子目录）。
 
-**凭证核查**：全目录扫描未发现真实密钥、令牌或密码。`sk-` 命中均为字体名 / `sk-typeface` 等标识，非凭证。
+**环境要求**：Node.js ≥ 22.20（用 `node --version` 检查；无需预先 `npm install` 任何东西）。
 
-**结构性裁剪**：`sheet` 移除飞书在线引擎（25 篇 lark-sheets 参考、`ref-local-compat.md`、11 个 `lark_*.py` / `excel_publish.py`）；`ppt` 仅保留 `references/style/` 6 篇；`html` 移除在线发布链路；`doubao-creative-design`、`doubao-creative-video` 移除 `cli/` 目录；MediaKit 未随包的 audio/editing 领域从白名单链接改为文字说明。
+```bash
+# 1. 先看看仓库里有哪些技能（只列出，不安装）——应显示 Found 19 skills
+npx skills add hadc188/doubao-work-skills --list
 
-## 三、如何使用
+# 2. 交互式安装（第一次推荐）：按提示勾选技能、目标客户端、项目级 / 全局
+npx skills add hadc188/doubao-work-skills
 
-1. 按需复制对应分类目录下的技能目录到目标 Agent 的技能目录，例如本机 opencode 的 `~/.config/opencode/skills/`（claude、codex 等按其技能目录约定放置）。
-   - `media/` 下的 `byted-mediakit-shared/`、`byted-mediakit-image/`、`byted-mediakit-video/` 三个目录必须一起复制且保持同级。
-   - `SKILL.md` 的 frontmatter 均为标准 `name` + `description`，可被各类支持 Agent Skills 的客户端直接识别。
-2. 每个 SKILL.md 顶部都有「独立版说明」，写明它原本依赖哪些宿主能力、宿主没有时如何降级。
-3. 运行环境：Python 3（`openpyxl`、`python-docx`、`lxml`、`pymupdf`）。`sheet` 的 LibreOffice 相关能力需本机有 `soffice`（无则跳过重算/预览，不影响建表与编辑）。
-4. 需要外部能力的技能（图片/视频生成、录音、同传、地图、定时任务、企业搜索、礼品卡兑换、MediaKit 转码等）需宿主自备对应工具或 MCP；纯文档类技能（`docs/`、`web-viz/`、`system/skill-creator-for-work`）可完全离线使用。
+# 3. 非交互：把全部技能装到全局，并指定多个客户端
+npx skills add hadc188/doubao-work-skills --skill '*' -g -a claude-code -a codex -a opencode -a cursor
 
-## 四、已知保留与限制
+# 4. 只装某一个 / 某几个技能
+npx skills add hadc188/doubao-work-skills --skill word --skill sheet
+
+# 5. 按通配符装一组：MediaKit 三件套要一起装
+npx skills add hadc188/doubao-work-skills --skill 'byted-mediakit-*' -g
+
+# 6. 装到本机已检测到的全部客户端（不询问）
+npx skills add hadc188/doubao-work-skills --all
+```
+
+常用选项：
+
+| 选项 | 作用 |
+| --- | --- |
+| `-g, --global` | 装到用户级目录（所有项目可用）；不加则装到当前项目的 `./<agent>/skills/`，并生成 `skills-lock.json` |
+| `-a, --agent <名字>` | 指定客户端，可重复：`-a claude-code -a opencode -a codex -a cursor`；`--agent '*'` 表示全部 |
+| `-s, --skill <名字>` | 按技能名或 glob 选择：`--skill word`、`--skill 'byted-mediakit-*'`、`--skill '*'` 全部 |
+| `-l, --list` | 只列出仓库中的技能，不安装 |
+| `--copy` | 复制文件而不是创建符号链接（Windows 无符号链接权限时用） |
+| `-y, --yes` | 跳过所有确认，适合脚本 / CI |
+| `--exclude <名字>` | 排除某些技能，如 `--exclude gift-card-redemption` |
+
+安装后的管理命令：
+
+```bash
+npx skills list            # 查看已安装技能（加 -g 只看全局）
+npx skills check           # 检查上游是否有更新
+npx skills update          # 更新已安装技能
+npx skills remove word     # 卸载某个技能
+```
+
+不安装、临时试用单个技能：`npx skills use hadc188/doubao-work-skills@word --agent claude-code`。
+
+> 说明：`npx skills` 默认会为每个客户端创建**符号链接**指向同一份技能副本，升级时只需更新一处；Windows 上如果创建符号链接失败，加 `--copy` 改为独立复制。`byted-mediakit-shared` / `byted-mediakit-image` / `byted-mediakit-video` 三个目录之间通过相对路径互相引用，请一起安装（`--skill 'byted-mediakit-*'`）。
+
+### 方式二：手动复制（git clone / 下载 ZIP）
+
+```bash
+git clone https://github.com/hadc188/doubao-work-skills.git
+```
+
+把需要的技能目录放进对应客户端的 `skills/` 目录。注意复制的是**技能那一层**（如 `docs/word/` 目录本身），不是整个 `docs/` 分类目录。
+
+| 客户端 | 项目级目录 | 用户级（全局）目录 |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex / Cline / Gemini CLI / GitHub Copilot 等通用约定 | `.agents/skills/` | `~/.agents/skills/` |
+| OpenCode | `.agents/skills/` | `~/.config/opencode/skills/` |
+| Cursor | `.agents/skills/` | `~/.cursor/skills/` |
+
+**Windows（PowerShell）示例**——把 `word`、`sheet`、`ppt`、`pdf` 四个装进全局 Claude Code：
+
+```powershell
+git clone https://github.com/hadc188/doubao-work-skills.git
+$repo = ".\doubao-work-skills"
+$dst  = "$HOME\.claude\skills"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Copy-Item -Recurse -Force "$repo\docs\word", "$repo\docs\sheet", "$repo\docs\ppt", "$repo\docs\pdf" $dst
+```
+
+**macOS / Linux 示例**：
+
+```bash
+git clone https://github.com/hadc188/doubao-work-skills.git
+mkdir -p ~/.claude/skills
+cp -r doubao-work-skills/docs/{word,sheet,ppt,pdf} ~/.claude/skills/
+```
+
+MediaKit 手动安装时，把 `media/` 下的 `byted-mediakit-shared`、`byted-mediakit-image`、`byted-mediakit-video` 三个目录复制到**同一个** `skills/` 目录下，保持同级。
+
+也可以直接在 GitHub 仓库页点 `Code → Download ZIP` 下载解压，再按上面的路径复制。
+
+### 安装后确认
+
+1. `npx skills list`（或直接查看 `~/.claude/skills` 等目录）能看到技能文件夹，且里面包含 `SKILL.md`。
+2. 重启客户端或新开一个会话，说一句「用 word 技能帮我写一份通知」或让 Agent 列出可用技能，能看到 `word`、`sheet`、`doubao-visualization` 等技能名即为生效。
+3. 每个 `SKILL.md` 开头都有「独立版说明」，写明它原本依赖哪些宿主能力、宿主没有时如何降级。
+
+### 运行依赖
+
+- **Python 3**：`docs/word`（python-docx、lxml）、`docs/sheet`（openpyxl）、`docs/pdf`（pymupdf）等。
+- `docs/sheet` 的重算 / 转换 / 预览依赖本机 LibreOffice（`soffice`）；没有时自动跳过重算与预览，不影响建表与编辑。
+- `web-viz/html` 的 `scripts/shot.py` 自检依赖 Playwright + Chromium（可选）。
+- 外部能力型技能（`design/`、`assistant/`、`media/`）需宿主自备对应工具或 MCP：图片/视频生成、录音、同传、地图、定时任务、企业搜索、礼品卡兑换、`mediakit-cli` 等；`docs/`、`web-viz/`、`system/skill-creator-for-work` 可完全离线使用。
+
+## 三、已知保留与限制
 
 - **刻意保留**：豆包 / 飞书 / MediaKit / Seedream 等产品名与模型名；`gift-card-redemption` 中用户可见的 `www.doubao.com/member/quota-management` 官方页面链接；`doubao-pc-optimizer` 的 `trash://open` 回收站深链（已注明宿主不支持时降级为文字）；`doubao-visualization` 的 `Canvas 2D` 指浏览器 API，非平台。
 - **有意保留的宿主概念说明**：`doubao-map-moa`、`doubao-enterprise-search`、`doubao-cron-scheduler`、`doubao-visualization` 的独立版说明中会提及原宿主工具名并给出映射，便于按需对接。
@@ -90,12 +174,13 @@ doubao-work-skills-standalone/
 - **上游固有断链**：`design/doubao-creative-design/assets/模板库/` 下若干 md 索引指向的模板文件在源技能中即不存在（56 处，源损坏，未改动内容）。
 - `sheet` 的 `excel_apply_edits.py` / `excel_build_workbook.py` 仍保留可选参数 `--publish-state` 的代码分支，但发布模块已删除；不传该参数时完全走本地路径。
 
-## 五、校验记录
+## 四、校验记录
 
 | 检查 | 结果 |
 | --- | --- |
 | 敏感关键词扫描（362 个文本文件） | 宿主工具名 / 内部域名 / 内部标识均已清零，仅剩上述说明性或公开项 |
 | Markdown 相对链接检查 | 除上游固有断链与 `{图片URL}` 占位符外无失效链接；分类目录调整后复查通过 |
+| `npx skills add hadc188/doubao-work-skills --list` | 识别出 19 个技能（18 个技能 + `byted-mediakit-shared`），分类子目录可被自动发现 |
 | `sheet` 脚本编译（compileall） | 通过 |
 | `excel_build_workbook.py` / `excel_apply_edits.py` 实测 | 生成 `.xlsx` 成功；越界坐标按预期拒绝且不改源文件 |
 | `excel_recalculate.py`、`shot.py` `--help` | 正常退出 0 |
